@@ -1,0 +1,150 @@
+Jwt ek state less mechanism hai, like iska state kabhi databse me store nhi krte hai 
+
+JSON WEB TOKEN 
+isme muliptle strings hongi which are divided into three main componets - 
+1. Header or Algorithm the famous we used HS256
+2. Payload or data  
+   {
+id: “1234”, 
+name: “prakhar”,
+iat: 12345 – issued at or expiry date
+} 
+3. Signature 
+so it can be encrypted by using some algorithms only. 
+
+
+Authontecation vs Authorization  - > 
+
+how do you securely store jwt tokens 
+what are the usecases for jwt 
+how do you invadilate jwt tokens. 
+
+1. Authentication vs Authorization
+Authentication (AuthN)
+Who are you?
+•	Verifies a user’s identity
+•	Happens first
+•	Examples:
+o	Login with username/password
+o	OAuth login (Google, GitHub)
+o	Biometric authentication
+✅ Output: An identity (usually a token)
+________________________________________
+Authorization (AuthZ)
+What are you allowed to do?
+•	Determines permissions after authentication
+•	Examples:
+o	Can user access /admin?
+o	Can user edit/delete a resource?
+o	Role-based access (Admin, User)
+✅ Output: Access granted or denied
+________________________________________
+Simple analogy
+•	Authentication: Showing your ID at the airport
+•	Authorization: Being allowed into the cockpit ✈️
+________________________________________
+2. What is a JWT?
+JWT (JSON Web Token) is a self-contained, signed token used to securely transmit claims between parties.
+Structure:
+HEADER.PAYLOAD.SIGNATURE
+Example payload:
+{
+  "sub": "123",
+  "role": "admin",
+  "exp": 1700000000
+}
+________________________________________
+3. Use Cases for JWT
+Common Use Cases
+1. Authentication
+•	User logs in → server issues JWT
+•	Client sends JWT with every request
+Authorization: Bearer <token>
+________________________________________
+2. Stateless APIs (REST / Microservices)
+•	No server-side session storage
+•	Easy horizontal scaling
+________________________________________
+3. Single Sign-On (SSO)
+•	One login → access multiple services
+________________________________________
+4. Mobile & SPA Applications
+•	Works well with React, Angular, Flutter, etc.
+________________________________________
+When NOT to use JWT
+❌ For frequently changing permissions
+❌ Very sensitive data in payload
+❌ Long-lived sessions without refresh strategy
+________________________________________
+4. How to Securely Store JWT Tokens
+✅ Best Practices (Browser)
+1. HTTP-only Cookies (Recommended)
+Set-Cookie: accessToken=jwt; HttpOnly; Secure; SameSite=Strict
+✔ Protected from XSS
+✔ Automatically sent with requests
+❌ Requires CSRF protection
+________________________________________
+2. In-Memory Storage (Good for SPAs)
+•	Stored in JS memory (not localStorage)
+✔ Safe from XSS persistence
+❌ Lost on page refresh
+________________________________________
+❌ Avoid These
+Method	Why
+localStorage	Vulnerable to XSS
+sessionStorage	Same XSS risk
+URL	Logged & cached
+________________________________________
+Mobile Apps
+•	Use Secure Storage / Keychain / Keystore
+________________________________________
+5. How to Invalidate JWT Tokens
+JWTs are stateless, so invalidation is tricky.
+________________________________________
+1. Short Expiry Time (Most Common)
+"exp": 15 minutes
+✔ Limits damage if stolen
+✔ Simple
+________________________________________
+2. Refresh Tokens (Best Practice)
+•	Access Token → short-lived
+•	Refresh Token → long-lived & stored securely
+Flow:
+1.	Access token expires
+2.	Client uses refresh token
+3.	Server issues new access token
+✔ Allows revocation
+✔ Better security
+________________________________________
+3. Token Blacklisting
+•	Store revoked tokens in Redis / DB
+•	Check blacklist on each request
+✔ Immediate invalidation
+❌ Loses stateless benefit
+________________________________________
+4. Token Versioning
+•	Store tokenVersion in DB
+•	Increment version on logout/password change
+{
+  "sub": "123",
+  "tokenVersion": 3
+}
+✔ Efficient
+✔ Common in production systems
+________________________________________
+5. Rotate Signing Keys
+•	Change private key
+•	Old tokens become invalid
+✔ Global logout
+❌ Heavy-handed
+________________________________________
+6. Best Practice Summary
+Concern	Recommended Approach
+Auth	JWT Access Token
+Storage	HTTP-only cookies
+Expiry	Short-lived access token
+Refresh	Refresh token strategy
+Logout	Token versioning / blacklist
+Security	HTTPS + Secure cookies
+
+
